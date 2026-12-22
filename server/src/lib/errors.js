@@ -18,3 +18,5 @@ export const unauthenticated = (message = 'Please log in.') =>
 export const forbidden = (message = 'Not allowed.') => new AppError(403, 'FORBIDDEN', message);
 export const notFound = (message = 'Not found.') => new AppError(404, 'NOT_FOUND', message);
 export const conflict = (message) => new AppError(409, 'CONFLICT', message);
+export const tooManyRequests = (message = 'Too many attempts, try again in a few minutes.') =>
+  new AppError(429, 'RATE_LIMITED', message);

@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { csrfGuard } from './middleware/csrfGuard.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
+import { authRouter } from './routes/auth.js';
 
 export const app = express();
 
@@ -18,6 +19,6 @@ app.get('/api/health', (req, res) => {
   res.json({ data: { status: 'ok' } });
 });
 
-// Routes for later steps go ABOVE these two lines.
+app.use('/api/auth', authRouter);
 app.use('/api', notFoundHandler);
 app.use(errorHandler);

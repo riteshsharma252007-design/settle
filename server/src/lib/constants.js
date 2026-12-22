@@ -14,3 +14,6 @@ export const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
 // Cookie names.
 export const ACCESS_COOKIE = 'access_token';
 export const REFRESH_COOKIE = 'refresh_token';
+export const RATE_LIMIT_WINDOW_MINUTES = 15;
+export const AUTH_RATE_LIMIT_MAX = 10;
+export const API_RATE_LIMIT_MAX = 300;

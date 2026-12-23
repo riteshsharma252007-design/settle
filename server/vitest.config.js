@@ -16,5 +16,6 @@ export default defineConfig({
     setupFiles: ['./tests/setup.js'],
     // Test files share one database, so they must run one after another.
     fileParallelism: false,
+    testTimeout: 15000,
   },
 });

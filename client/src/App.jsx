@@ -1,25 +1,17 @@
-import { useEffect, useState } from 'react';
-import AppLogo from './components/AppLogo.jsx';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthContext.jsx';
+import { queryClient } from './lib/queryClient.js';
+import { router } from './routes.jsx';
 
+// The order matters: the router sits INSIDE the auth provider, so every guard
+// can ask "who is logged in?", and the auth provider sits inside the query cache.
 export default function App() {
-  const [status, setStatus] = useState('checking...');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((body) => setStatus(body.data.status))
-      .catch(() => setStatus('server not reachable'));
-  }, []);
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-6 p-4">
-      <AppLogo />
-      <div className="rounded-[20px] bg-surface p-4 shadow-sm">
-        <p className="text-sm text-ink-muted">Server status</p>
-        <p className="text-xl font-semibold text-primary-700">{status}</p>
-      </div>
-      <button className="h-14 rounded-2xl bg-accent-500 text-lg font-bond text-white">
-        Coral call to action
-      </button>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

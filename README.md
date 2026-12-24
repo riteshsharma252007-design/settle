@@ -93,6 +93,36 @@ therefore sees a single origin, which keeps cookies and security simple.
 ## Database (M1)
 
 Requires PostgreSQL 16 or newer with two empty databases: `settle` and `settle_test`.
+## Authentication (M2)
+
+### Environment variables
+
+Set these in `.env` (copy `.env.example`). Never commit `.env`.
+
+| Name | Purpose |
+| --- | --- |
+| `JWT_ACCESS_SECRET` | Signs login tokens. At least 32 characters; generate one with `node -p "require('crypto').randomBytes(48).toString('base64url')"` |
+| `COOKIE_SECURE` | `false` on localhost, `true` in production (HTTPS only) |
+| `LOG_LEVEL` | `info` by default |
+
+### Commands (run from the project root)
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the client (port 5173) and the server (port 4000) |
+| `npm run lint` | Checks the code style and common mistakes |
+| `npm test -w server` | Runs all server tests (database, unit and API) against `settle_test` |
+
+### How login works
+
+- Sign-up and login set two `httpOnly` cookies: a 15-minute access token and a 30-day refresh token.
+- The browser app refreshes the session by itself when the access token expires.
+- A refresh token that is used twice cancels every session of that user.
+- Register and login are limited to 10 requests per 15 minutes per IP address.
+
+### Try it with a fake person
+
+Log in as `rhea.sengupta@seed.settle.test` with the password `DevPassword123` (after `npm run seed -w server`).
 
 ### Environment files (never committed)
 

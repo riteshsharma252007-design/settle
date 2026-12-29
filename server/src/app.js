@@ -5,6 +5,7 @@ import { csrfGuard } from './middleware/csrfGuard.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
 import { authRouter } from './routes/auth.js';
+import { localitiesRouter } from './routes/localities.js';
 
 export const app = express();
 
@@ -20,5 +21,6 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/localities', localitiesRouter);
 app.use('/api', notFoundHandler);
 app.use(errorHandler);

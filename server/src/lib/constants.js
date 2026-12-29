@@ -22,3 +22,16 @@ export const API_RATE_LIMIT_MAX = 300;
 export const APP_TIME_ZONE = 'Asia/Kolkata';
 export const MINUTES_PER_HOUR = 60;
 export const MIN_AGE = 18;
+
+export const BUDGET_MIN_RUPEES = 3000;
+export const BUDGET_MAX_RUPEES = 100000;
+export const MAX_LOCALITIES = 10;
+export const MOVE_IN_MAX_MONTHS = 12;
+export const MAX_TAGS = 6;
+
+// These must match the enum types in migration 001.
+export const GENDERS = ['woman', 'man', 'non_binary', 'prefer_not_to_say'];
+export const GENDER_PREFS = ['anyone', 'women_only', 'men_only'];
+export const GUEST_FREQUENCIES = ['rarely', 'sometimes', 'often'];
+export const DIETS = ['vegetarian', 'non_vegetarian', 'eggetarian', 'vegan', 'flexible'];
+export const WORK_MODES = ['work_from_home', 'hybrid', 'office', 'studying'];

@@ -5,7 +5,7 @@ import prettier from 'eslint-config-prettier';
 
 export default [
   // Folders ESLint must never look inside.
-  { ignores: ['**/node_modules/**', '**/dist/**'] },
+  { ignores: ['.github/modernize/**','**/node_modules/**', '**/dist/**'] },
 
   // The official recommended rules, applied everywhere.
   js.configs.recommended,

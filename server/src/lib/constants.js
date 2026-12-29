@@ -17,3 +17,8 @@ export const REFRESH_COOKIE = 'refresh_token';
 export const RATE_LIMIT_WINDOW_MINUTES = 15;
 export const AUTH_RATE_LIMIT_MAX = 10;
 export const API_RATE_LIMIT_MAX = 300;
+
+// "Today" means today in India, wherever the server runs.
+export const APP_TIME_ZONE = 'Asia/Kolkata';
+export const MINUTES_PER_HOUR = 60;
+export const MIN_AGE = 18;

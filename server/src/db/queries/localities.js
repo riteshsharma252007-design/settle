@@ -10,3 +10,15 @@ export async function findLocalities(db, { city, search }) {
   );
   return result.rows;
 }
+
+export async function findProfileLocalities(db, userId) {
+  const result = await db.query(
+    `SELECT l.id, l.city, l.name
+     FROM profile_localities pl
+     JOIN localities l ON l.id = pl.locality_id
+     WHERE pl.user_id = $1
+     ORDER BY l.name`,
+    [userId],
+  );
+  return result.rows;
+}

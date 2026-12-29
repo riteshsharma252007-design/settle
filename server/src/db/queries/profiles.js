@@ -28,3 +28,63 @@ export async function findProfile(db, userId) {
   );
   return result.rows[0] ?? null;
 }
+
+export async function findProfileForUpdate(db, userId) {
+  const result = await db.query(
+    'SELECT city, onboarding_step FROM profiles WHERE user_id = $1 FOR UPDATE',
+    [userId],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function saveBasics(db, userId, data) {
+  await db.query(
+    `UPDATE profiles SET full_name = $2, gender = $3, flatmate_gender_pref = $4, city = $5
+     WHERE user_id = $1`,
+    [userId, data.fullName, data.gender, data.flatmateGenderPref, data.city],
+  );
+}
+
+export async function saveSearchCriteria(db, userId, data) {
+  await db.query(
+    'UPDATE profiles SET budget_min = $2, budget_max = $3, move_in_date = $4 WHERE user_id = $1',
+    [userId, data.budgetMin, data.budgetMax, data.moveInDate],
+  );
+}
+
+export async function saveRhythm(db, userId, data) {
+  await db.query(
+    `UPDATE profiles SET bedtime_minutes = $2, wake_minutes = $3, cleanliness = $4,
+       guest_frequency = $5
+     WHERE user_id = $1`,
+    [userId, data.bedtimeMinutes, data.wakeMinutes, data.cleanliness, data.guestFrequency],
+  );
+}
+
+export async function saveHabits(db, userId, data) {
+  await db.query(
+    `UPDATE profiles SET smokes = $2, has_pets = $3, ok_with_smokers = $4, ok_with_pets = $5,
+       diet = $6, work_mode = $7
+     WHERE user_id = $1`,
+    [userId, data.smokes, data.hasPets, data.okWithSmokers, data.okWithPets, data.diet, data.workMode],
+  );
+}
+
+// Moves the bookmark forward, never backward.
+export async function advanceOnboardingStep(db, userId, step) {
+  const result = await db.query(
+    `UPDATE profiles SET onboarding_step = GREATEST(onboarding_step, $2::smallint)
+     WHERE user_id = $1 RETURNING onboarding_step`,
+    [userId, step],
+  );
+  return result.rows[0].onboarding_step;
+}
+
+// Used after a city change, only while onboarding is unfinished.
+export async function rewindToAreasStep(db, userId) {
+  await db.query(
+    `UPDATE profiles SET onboarding_step = LEAST(onboarding_step, 2)
+     WHERE user_id = $1 AND profile_completed_at IS NULL`,
+    [userId],
+  );
+}

@@ -22,3 +22,24 @@ export async function findProfileLocalities(db, userId) {
   );
   return result.rows;
 }
+
+export async function countLocalitiesInCity(db, { ids, city }) {
+  const result = await db.query(
+    'SELECT count(*)::int AS n FROM localities WHERE id = ANY($1::uuid[]) AND city = $2',
+    [ids, city],
+  );
+  return result.rows[0].n;
+}
+
+export async function deleteProfileLocalities(db, userId) {
+  await db.query('DELETE FROM profile_localities WHERE user_id = $1', [userId]);
+}
+
+export async function replaceProfileLocalities(db, userId, ids) {
+  await deleteProfileLocalities(db, userId);
+  await db.query(
+    `INSERT INTO profile_localities (user_id, locality_id)
+     SELECT $1::uuid, unnest($2::uuid[])`,
+    [userId, ids],
+  );
+}

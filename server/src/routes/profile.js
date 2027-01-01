@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import * as profileService from '../services/profileService.js';
 import { stepSchemas } from '../lib/profileSchemas.js';
 import { validate } from '../middleware/validate.js';
+import { receivePhoto } from '../middleware/receivePhoto.js';
 
 export const profileRouter = Router();
 
@@ -23,3 +24,7 @@ for (const step of [1, 2, 3, 4]) {
     },
   );
 }
+profileRouter.post('/me/photo', requireAuth, apiLimiter, receivePhoto, async (req, res) => {
+  const result = await profileService.uploadProfilePhoto(req.user.userId, req.file);
+  res.json({ data: result });
+});

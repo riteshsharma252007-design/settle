@@ -7,11 +7,13 @@ import {
 } from '../db/queries/localities.js';
 import {
   advanceOnboardingStep,
+  findPhotoPublicId,
   findProfile,
   findProfileForUpdate,
   rewindToAreasStep,
   saveBasics,
   saveHabits,
+  savePhotoOnProfile,
   saveRhythm,
   saveSearchCriteria,
 } from '../db/queries/profiles.js';
@@ -19,6 +21,9 @@ import pool from '../db/pool.js';
 import { withTransaction } from '../db/transaction.js';
 import { badRequest, conflict, unauthenticated } from '../lib/errors.js';
 import { minutesToTime, timeToMinutes } from '../lib/time.js';
+import { deletePhoto, uploadPhoto } from '../lib/cloudinary.js';
+import { detectImageType } from '../lib/imageType.js';
+import { logger } from '../lib/logger.js';
 const toTime = (minutes) => (minutes === null ? null : minutesToTime(minutes));
 
 // Database names (snake_case) to API names (camelCase).
@@ -113,4 +118,37 @@ export async function saveStep(userId, step, data) {
     const onboardingStep = await advanceOnboardingStep(db, userId, step + 1);
     return { nextStep: step + 1, onboardingStep };
   });
+}
+function photoProblem(message) {
+  return badRequest(message, { photo: message });
+}
+
+export async function uploadProfilePhoto(userId, file) {
+  if (!file) {
+    throw photoProblem('Choose a photo.');
+  }
+  if (!detectImageType(file.buffer)) {
+    throw photoProblem('Use a JPEG, PNG or WebP image.');
+  }
+
+  const oldPublicId = await findPhotoPublicId(pool, userId);
+
+  let uploaded;
+  try {
+    uploaded = await uploadPhoto(file.buffer);
+  } catch (err) {
+    // Cloudinary answers 400 when the file is damaged.
+    if (err.http_code === 400) throw photoProblem('That image could not be read.');
+    throw err;
+  }
+
+  await savePhotoOnProfile(pool, userId, uploaded);
+
+  if (oldPublicId) {
+    // A failed clean-up must not fail the upload.
+    await deletePhoto(oldPublicId).catch((err) => {
+      logger.warn({ event: 'photo_delete_failed', userId, err }, 'Old photo was not deleted');
+    });
+  }
+  return { photoUrl: uploaded.url };
 }

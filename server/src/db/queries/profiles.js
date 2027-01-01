@@ -88,3 +88,15 @@ export async function rewindToAreasStep(db, userId) {
     [userId],
   );
 }
+export async function findPhotoPublicId(db, userId) {
+  const result = await db.query('SELECT photo_public_id FROM profiles WHERE user_id = $1', [userId]);
+  return result.rows[0]?.photo_public_id ?? null;
+}
+
+export async function savePhotoOnProfile(db, userId, { url, publicId }) {
+  await db.query('UPDATE profiles SET photo_url = $2, photo_public_id = $3 WHERE user_id = $1', [
+    userId,
+    url,
+    publicId,
+  ]);
+}

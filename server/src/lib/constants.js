@@ -35,3 +35,7 @@ export const GENDER_PREFS = ['anyone', 'women_only', 'men_only'];
 export const GUEST_FREQUENCIES = ['rarely', 'sometimes', 'often'];
 export const DIETS = ['vegetarian', 'non_vegetarian', 'eggetarian', 'vegan', 'flexible'];
 export const WORK_MODES = ['work_from_home', 'hybrid', 'office', 'studying'];
+
+export const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+export const PHOTO_MAX_WIDTH = 1080;
+export const PHOTO_FOLDER = 'settle/profiles';

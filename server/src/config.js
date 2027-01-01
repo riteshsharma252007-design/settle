@@ -21,4 +21,9 @@ export const config = {
   jwtAccessSecret,
   cookieSecure: process.env.COOKIE_SECURE === 'true',
     logLevel: process.env.LOG_LEVEL || 'info',
+      cloudinary: {
+    cloudName: required('CLOUDINARY_CLOUD_NAME'),
+    apiKey: required('CLOUDINARY_API_KEY'),
+    apiSecret: required('CLOUDINARY_API_SECRET'),
+  },
 };

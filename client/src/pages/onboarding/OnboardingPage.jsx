@@ -1,0 +1,42 @@
+import { useQuery } from '@tanstack/react-query';
+import { useNavigate, useParams } from 'react-router-dom';
+import { fetchProfile, PROFILE_KEY } from '../../api/profile.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import LoadFailedScreen from '../../components/LoadFailedScreen.jsx';
+import LoadingScreen from '../../components/LoadingScreen.jsx';
+import Screen from '../../components/Screen.jsx';
+import StepHeader from '../../components/StepHeader.jsx';
+import Step1Basics from './Step1Basics.jsx';
+
+const STEP_NAMES = ['About You', 'Search Criteria', 'Daily Rhythm', 'Habits', 'Introduce Yourself'];
+
+export default function OnboardingPage() {
+  const step = Number(useParams().step);
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  const profile = useQuery({ queryKey: PROFILE_KEY, queryFn: fetchProfile });
+
+  if (!profile.data) {
+    return profile.isPending ? <LoadingScreen /> : <LoadFailedScreen onRetry={profile.refetch} />;
+  }
+
+  return (
+    <Screen className="gap-6">
+      <StepHeader
+        step={step}
+        name={STEP_NAMES[step - 1]}
+        onBack={step > 1 ? () => navigate(`/onboarding/${step - 1}`) : undefined}
+      />
+
+      {step === 1 ? (
+        <Step1Basics profile={profile.data} />
+      ) : (
+        <p className="text-ink-muted">Step {step} is built next.</p>
+      )}
+
+      <button type="button" onClick={logout} className="h-11 text-sm font-semibold text-ink-muted">
+        Log out
+      </button>
+    </Screen>
+  );
+}

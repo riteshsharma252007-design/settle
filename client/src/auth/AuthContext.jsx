@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
       setSessionExpired(false);
       queryClient.setQueryData(ME_KEY, data);
     },
-    [queryClient],
+    [queryClient]
   );
 
   const register = useCallback(
@@ -55,7 +55,7 @@ export function AuthProvider({ children }) {
       setSessionExpired(false);
       queryClient.setQueryData(ME_KEY, data);
     },
-    [queryClient],
+    [queryClient]
   );
 
   const logout = useCallback(async () => {
@@ -68,6 +68,13 @@ export function AuthProvider({ children }) {
     // Drop everything cached for the previous person (matters on a shared computer).
     queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
   }, [queryClient]);
+  // Onboarding saves tell us the new bookmark, so the guards stay up to date.
+  const setProgress = useCallback(
+    ({ onboardingStep, profileComplete }) => {
+      queryClient.setQueryData(ME_KEY, (old) => old && { ...old, onboardingStep, profileComplete });
+    },
+    [queryClient]
+  );
 
   // Only a real "no answer ever arrived" counts as a load failure (see the notes above).
   const loadError = me.isError && me.data === undefined ? me.error : null;
@@ -85,8 +92,19 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      setProgress,
     }),
-    [me.isPending, loadError, refetch, me.data, sessionExpired, login, register, logout],
+    [
+      me.isPending,
+      loadError,
+      refetch,
+      me.data,
+      sessionExpired,
+      login,
+      register,
+      logout,
+      setProgress,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

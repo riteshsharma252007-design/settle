@@ -12,7 +12,7 @@ profileRouter.get('/me', requireAuth, apiLimiter, async (req, res) => {
   const profile = await profileService.getMyProfile(req.user.userId);
   res.json({ data: profile });
 });
-for (const step of [1, 2, 3, 4]) {
+for (const step of [1, 2, 3, 4,5]) {
   profileRouter.patch(
     `/me/step/${step}`,
     requireAuth,

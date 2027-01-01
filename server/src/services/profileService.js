@@ -13,6 +13,7 @@ import {
   rewindToAreasStep,
   saveBasics,
   saveHabits,
+  saveIdentity,
   savePhotoOnProfile,
   saveRhythm,
   saveSearchCriteria,
@@ -24,6 +25,7 @@ import { minutesToTime, timeToMinutes } from '../lib/time.js';
 import { deletePhoto, uploadPhoto } from '../lib/cloudinary.js';
 import { detectImageType } from '../lib/imageType.js';
 import { logger } from '../lib/logger.js';
+import { LAST_ONBOARDING_STEP } from '../lib/constants.js';
 const toTime = (minutes) => (minutes === null ? null : minutesToTime(minutes));
 
 // Database names (snake_case) to API names (camelCase).
@@ -103,10 +105,17 @@ async function saveStep3(db, userId, data) {
   });
 }
 
-const STEP_SAVERS = { 1: saveStep1, 2: saveStep2, 3: saveStep3, 4: saveHabits };
+async function saveStep5(db, userId, data, current) {
+  if (!current.photo_url) {
+    throw photoProblem('Add a photo to finish.');
+  }
+  await saveIdentity(db, userId, data);
+}
+
+const STEP_SAVERS = { 1: saveStep1, 2: saveStep2, 3: saveStep3, 4: saveHabits, 5: saveStep5 };
 
 export async function saveStep(userId, step, data) {
-  return withTransaction(async (db) => {
+  const { response, justCompleted } = await withTransaction(async (db) => {
     const current = await findProfileForUpdate(db, userId);
     if (!current) {
       throw unauthenticated();
@@ -115,9 +124,25 @@ export async function saveStep(userId, step, data) {
       throw conflict('Please finish the earlier steps first.');
     }
     await STEP_SAVERS[step](db, userId, data, current);
-    const onboardingStep = await advanceOnboardingStep(db, userId, step + 1);
-    return { nextStep: step + 1, onboardingStep };
+
+    const isLast = step === LAST_ONBOARDING_STEP;
+    const bookmark = Math.min(step + 1, LAST_ONBOARDING_STEP);
+    const onboardingStep = await advanceOnboardingStep(db, userId, bookmark);
+    return {
+      response: {
+        nextStep: isLast ? null : step + 1,
+        onboardingStep,
+        profileComplete: isLast || current.profile_complete,
+      },
+      justCompleted: isLast && !current.profile_complete,
+    };
   });
+
+  // Logged only after the save has really happened (PRD section 9).
+  if (justCompleted) {
+    logger.info({ event: 'onboarding_completed', userId }, 'Profile completed');
+  }
+  return response;
 }
 function photoProblem(message) {
   return badRequest(message, { photo: message });

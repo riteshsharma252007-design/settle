@@ -39,3 +39,4 @@ export const WORK_MODES = ['work_from_home', 'hybrid', 'office', 'studying'];
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 export const PHOTO_MAX_WIDTH = 1080;
 export const PHOTO_FOLDER = 'settle/profiles';
+export const LAST_ONBOARDING_STEP = 5;

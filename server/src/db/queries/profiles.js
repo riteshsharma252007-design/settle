@@ -31,7 +31,9 @@ export async function findProfile(db, userId) {
 
 export async function findProfileForUpdate(db, userId) {
   const result = await db.query(
-    'SELECT city, onboarding_step FROM profiles WHERE user_id = $1 FOR UPDATE',
+    `SELECT city, onboarding_step, photo_url,
+       profile_completed_at IS NOT NULL AS profile_complete
+     FROM profiles WHERE user_id = $1 FOR UPDATE`,
     [userId],
   );
   return result.rows[0] ?? null;
@@ -99,4 +101,12 @@ export async function savePhotoOnProfile(db, userId, { url, publicId }) {
     url,
     publicId,
   ]);
+}
+export async function saveIdentity(db, userId, data) {
+  await db.query(
+    `UPDATE profiles SET date_of_birth = $2, occupation = $3, workplace = $4, bio = $5,
+       tags = $6, profile_completed_at = COALESCE(profile_completed_at, now())
+     WHERE user_id = $1`,
+    [userId, data.dateOfBirth, data.occupation, data.workplace, data.bio, data.tags],
+  );
 }

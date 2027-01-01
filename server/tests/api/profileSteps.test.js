@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../../src/app.js';
 import pool from '../../src/db/pool.js';
-import { todayString } from '../../src/lib/time.js';
+import { addMonths, todayString } from '../../src/lib/time.js';
 
 describe('PATCH /api/profile/me/step/:n', () => {
   let browser;
@@ -29,6 +29,7 @@ describe('PATCH /api/profile/me/step/:n', () => {
       },
       3: { bedtime: '23:00', wakeTime: '07:00', cleanliness: 4, guestFrequency: 'sometimes' },
       4: { smokes: false, hasPets: false, okWithSmokers: false, okWithPets: true },
+            5: { dateOfBirth: '2000-05-10', occupation: 'Designer', tags: ['Board games'] },
     };
   });
 
@@ -94,5 +95,44 @@ describe('PATCH /api/profile/me/step/:n', () => {
 
     expect(res.body.data.onboardingStep).toBe(2);
     expect((await me()).localities).toEqual([]);
+  });
+    const finishFour = async () => {
+    for (const step of [1, 2, 3, 4]) await save(step);
+  };
+  const addPhoto = () => pool.query("UPDATE profiles SET photo_url = 'https://img.test/me'");
+
+  it('completes the profile at step 5', async () => {
+    await finishFour();
+    await addPhoto();
+
+    const res = await save(5);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ nextStep: null, profileComplete: true });
+    const auth = await browser.get('/api/auth/me');
+    expect(auth.body.data.profileComplete).toBe(true);
+  });
+
+  it('will not finish without a photo', async () => {
+    await finishFour();
+    const res = await save(5);
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields.photo).toBeDefined();
+    expect((await me()).profileComplete).toBe(false);
+  });
+
+  it('will not finish for someone under 18', async () => {
+    await finishFour();
+    await addPhoto();
+    const dateOfBirth = addMonths(todayString(), -12 * 17);
+    const res = await save(5, { ...answers[5], dateOfBirth });
+    expect(res.status).toBe(400);
+    expect(res.body.error.fields.dateOfBirth).toBeDefined();
+  });
+
+  it('will not take step 5 before step 4', async () => {
+    for (const step of [1, 2, 3]) await save(step);
+    const res = await save(5);
+    expect(res.status).toBe(409);
   });
 });

@@ -17,15 +17,18 @@ import {
   savePhotoOnProfile,
   saveRhythm,
   saveSearchCriteria,
+  setDiscoverable,
 } from '../db/queries/profiles.js';
 import pool from '../db/pool.js';
 import { withTransaction } from '../db/transaction.js';
-import { badRequest, conflict, unauthenticated } from '../lib/errors.js';
-import { minutesToTime, timeToMinutes } from '../lib/time.js';
 import { deletePhoto, uploadPhoto } from '../lib/cloudinary.js';
+import { LAST_ONBOARDING_STEP } from '../lib/constants.js';
+import { badRequest, conflict, unauthenticated } from '../lib/errors.js';
 import { detectImageType } from '../lib/imageType.js';
 import { logger } from '../lib/logger.js';
-import { LAST_ONBOARDING_STEP } from '../lib/constants.js';
+import { stepSchemas } from '../lib/profileSchemas.js';
+import { minutesToTime, timeToMinutes, todayString } from '../lib/time.js';
+import { toFields } from '../middleware/validate.js';
 const toTime = (minutes) => (minutes === null ? null : minutesToTime(minutes));
 
 // Database names (snake_case) to API names (camelCase).
@@ -176,4 +179,51 @@ export async function uploadProfilePhoto(userId, file) {
     });
   }
   return { photoUrl: uploaded.url };
+}
+// The steps that own at least one of the fields being changed.
+function touchedSteps(changes) {
+  return [1, 2, 3, 4, 5].filter((step) =>
+    Object.keys(stepSchemas[step].shape).some((field) => Object.hasOwn(changes, field)),
+  );
+}
+
+export async function updateProfile(userId, changes) {
+  await withTransaction(async (db) => {
+    const locked = await findProfileForUpdate(db, userId);
+    if (!locked) {
+      throw unauthenticated();
+    }
+    if (!locked.profile_complete) {
+      throw conflict('Finish onboarding first.');
+    }
+
+    const current = toApiProfile(
+      await findProfile(db, userId),
+      await findProfileLocalities(db, userId),
+    );
+    const merged = {
+      ...current,
+      localityIds: current.localities.map((locality) => locality.id),
+      ...changes,
+    };
+    const keepDate = !Object.hasOwn(changes, 'moveInDate');
+    const input = keepDate ? { ...merged, moveInDate: todayString() } : merged;
+
+    for (const step of touchedSteps(changes)) {
+      const result = stepSchemas[step].safeParse(input);
+      if (!result.success) {
+        throw badRequest(CHECK_FIELDS, toFields(result.error));
+      }
+      const data = keepDate ? { ...result.data, moveInDate: current.moveInDate } : result.data;
+      // Step 1 needs the old city to notice a change; later steps need the new one.
+      const context = step === 1 ? locked : { ...locked, city: merged.city };
+      await STEP_SAVERS[step](db, userId, data, context);
+    }
+  });
+  return getMyProfile(userId);
+}
+
+export async function setVisibility(userId, isDiscoverable) {
+  await setDiscoverable(pool, userId, isDiscoverable);
+  return { isDiscoverable };
 }

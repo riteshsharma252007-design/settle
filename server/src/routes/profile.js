@@ -5,7 +5,7 @@ import * as profileService from '../services/profileService.js';
 import { stepSchemas } from '../lib/profileSchemas.js';
 import { validate } from '../middleware/validate.js';
 import { receivePhoto } from '../middleware/receivePhoto.js';
-
+import { z } from 'zod';
 export const profileRouter = Router();
 
 profileRouter.get('/me', requireAuth, apiLimiter, async (req, res) => {
@@ -28,3 +28,21 @@ profileRouter.post('/me/photo', requireAuth, apiLimiter, receivePhoto, async (re
   const result = await profileService.uploadProfilePhoto(req.user.userId, req.file);
   res.json({ data: result });
 });
+const editBody = z.record(z.string(), z.unknown());
+const visibilityBody = z.object({ isDiscoverable: z.boolean() });
+
+profileRouter.patch('/me', requireAuth, apiLimiter, validate({ body: editBody }), async (req, res) => {
+  const profile = await profileService.updateProfile(req.user.userId, req.valid.body);
+  res.json({ data: profile });
+});
+
+profileRouter.patch(
+  '/me/visibility',
+  requireAuth,
+  apiLimiter,
+  validate({ body: visibilityBody }),
+  async (req, res) => {
+    const result = await profileService.setVisibility(req.user.userId, req.valid.body.isDiscoverable);
+    res.json({ data: result });
+  },
+);

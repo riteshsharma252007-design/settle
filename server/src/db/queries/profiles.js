@@ -110,3 +110,9 @@ export async function saveIdentity(db, userId, data) {
     [userId, data.dateOfBirth, data.occupation, data.workplace, data.bio, data.tags],
   );
 }
+export async function setDiscoverable(db, userId, isDiscoverable) {
+  await db.query('UPDATE profiles SET is_discoverable = $2 WHERE user_id = $1', [
+    userId,
+    isDiscoverable,
+  ]);
+}

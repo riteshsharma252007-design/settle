@@ -1,7 +1,7 @@
 import { badRequest } from '../lib/errors.js';
 
 // Turns zod's list of problems into { fieldName: 'first message for that field' }.
-function toFields(zodError) {
+export function toFields(zodError) {
   const fields = {};
   for (const issue of zodError.issues) {
     const key = issue.path.join('.') || 'form';

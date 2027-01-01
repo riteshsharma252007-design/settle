@@ -20,18 +20,21 @@ export default function OnboardingPage() {
     return profile.isPending ? <LoadingScreen /> : <LoadFailedScreen onRetry={profile.refetch} />;
   }
 
+    const header = {
+    step,
+    name: STEP_NAMES[step - 1],
+    onBack: step > 1 ? () => navigate(`/onboarding/${step - 1}`) : undefined,
+  };
+
   return (
     <Screen className="gap-6">
-      <StepHeader
-        step={step}
-        name={STEP_NAMES[step - 1]}
-        onBack={step > 1 ? () => navigate(`/onboarding/${step - 1}`) : undefined}
-      />
-
       {step === 1 ? (
-        <Step1Basics profile={profile.data} />
+        <Step1Basics profile={profile.data} header={header} />
       ) : (
-        <p className="text-ink-muted">Step {step} is built next.</p>
+        <>
+          <StepHeader {...header} />
+          <p className="text-ink-muted">Step {step} is built next.</p>
+        </>
       )}
 
       <button type="button" onClick={logout} className="h-11 text-sm font-semibold text-ink-muted">

@@ -1,7 +1,8 @@
-import { Navigate, Outlet, useParams } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import LoadFailedScreen from '../components/LoadFailedScreen.jsx';
 import LoadingScreen from '../components/LoadingScreen.jsx';
 import { useAuth } from './AuthContext.jsx';
+import ResumePage from '../pages/ResumePage.jsx';
 
 // Where a logged-in person belongs right now (App Flow, section 2).
 function homeFor({ profileComplete, onboardingStep }) {
@@ -24,8 +25,14 @@ export function AuthGate() {
 // /welcome and /login: pointless for someone already signed in.
 export function PublicOnlyRoute() {
   const auth = useAuth();
-  if (auth.user) return <Navigate to={homeFor(auth)} replace />;
-  return <Outlet />;
+  const location = useLocation();
+
+  if (!auth.user) return <Outlet />;
+
+  const justExited = location.pathname === '/welcome' && location.state?.savedAndExited;
+  if (justExited && !auth.profileComplete) return <ResumePage />;
+
+  return <Navigate to={homeFor(auth)} replace />;
 }
 
 // /onboarding/:step

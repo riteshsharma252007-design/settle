@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 
-export default function StepHeader({ step, name, onBack }) {
+export default function StepHeader({ step, name, onBack,onSaveExit }) {
   return (
     <header className="space-y-3">
       <div className="flex items-center gap-3">
@@ -13,6 +13,15 @@ export default function StepHeader({ step, name, onBack }) {
           STEP {step} OF 5
         </span>
         <span className="text-sm font-semibold">{name}</span>
+                {onSaveExit && (
+          <button
+            type="button"
+            onClick={onSaveExit}
+            className="ml-auto h-11 text-sm font-semibold text-primary-700 underline"
+          >
+            Save &amp; Exit
+          </button>
+        )}
       </div>
       <div className="flex gap-1.5" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((segment) => (

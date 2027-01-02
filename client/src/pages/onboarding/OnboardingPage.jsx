@@ -9,6 +9,7 @@ import StepHeader from '../../components/StepHeader.jsx';
 import Step1Basics from './Step1Basics.jsx';
 import Step2Search from './Step2Search.jsx';
 import Step3Rhythm from './Step3Rhythm.jsx';
+import Step4Habits from './Step4Habits.jsx';
 
 const STEP_NAMES = ['About You', 'Search Criteria', 'Daily Rhythm', 'Habits', 'Introduce Yourself'];
 
@@ -33,7 +34,8 @@ export default function OnboardingPage() {
           {step === 1 && <Step1Basics profile={profile.data} header={header} />}
       {step === 2 && <Step2Search profile={profile.data} header={header} />}
             {step === 3 && <Step3Rhythm profile={profile.data} header={header} />}
-      {step > 3 && (
+                  {step === 4 && <Step4Habits profile={profile.data} header={header} />}
+      {step > 4 && (
         <>
           <StepHeader {...header} />
           <p className="text-ink-muted">Step {step} is built next.</p>

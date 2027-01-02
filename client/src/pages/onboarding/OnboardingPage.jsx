@@ -5,11 +5,12 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import LoadFailedScreen from '../../components/LoadFailedScreen.jsx';
 import LoadingScreen from '../../components/LoadingScreen.jsx';
 import Screen from '../../components/Screen.jsx';
-import StepHeader from '../../components/StepHeader.jsx';
+
 import Step1Basics from './Step1Basics.jsx';
 import Step2Search from './Step2Search.jsx';
 import Step3Rhythm from './Step3Rhythm.jsx';
 import Step4Habits from './Step4Habits.jsx';
+import Step5Introduce from './Step5Introduce.jsx';
 
 const STEP_NAMES = ['About You', 'Search Criteria', 'Daily Rhythm', 'Habits', 'Introduce Yourself'];
 
@@ -35,12 +36,7 @@ export default function OnboardingPage() {
       {step === 2 && <Step2Search profile={profile.data} header={header} />}
             {step === 3 && <Step3Rhythm profile={profile.data} header={header} />}
                   {step === 4 && <Step4Habits profile={profile.data} header={header} />}
-      {step > 4 && (
-        <>
-          <StepHeader {...header} />
-          <p className="text-ink-muted">Step {step} is built next.</p>
-        </>
-      )}
+          {step === 5 && <Step5Introduce profile={profile.data} header={header} />}
 
       <button type="button" onClick={logout} className="h-11 text-sm font-semibold text-ink-muted">
         Log out

@@ -21,15 +21,17 @@ export function setSessionExpiredHandler(handler) {
 
 // One real fetch call. The CSRF header is added to EVERY request, as the server requires.
 async function send(path, method, body) {
-  const headers = { 'X-Requested-With': 'fetch' };
-  if (body !== undefined) {
+   const headers = { 'X-Requested-With': 'fetch' };
+  // Files go as they are; the browser writes their Content-Type itself.
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) {
     headers['Content-Type'] = 'application/json';
   }
   try {
     return await fetch(`/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     });
   } catch {
     // fetch only throws when no answer came back at all (offline, server down).

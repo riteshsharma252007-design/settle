@@ -9,7 +9,10 @@ export default function RadioCardGroup({ legend, name, options, value, onChange,
             value === option.value ? 'border-primary-700 bg-primary-100' : 'border-transparent bg-field'
           }`}
         >
-          <span className="font-semibold">{option.label}</span>
+                   <span className="py-2">
+            <span className="block font-semibold">{option.label}</span>
+            {option.hint && <span className="block text-sm text-ink-muted">{option.hint}</span>}
+          </span>
           <input
             type="radio"
             name={name}

@@ -8,6 +8,7 @@ import Screen from '../../components/Screen.jsx';
 import StepHeader from '../../components/StepHeader.jsx';
 import Step1Basics from './Step1Basics.jsx';
 import Step2Search from './Step2Search.jsx';
+import Step3Rhythm from './Step3Rhythm.jsx';
 
 const STEP_NAMES = ['About You', 'Search Criteria', 'Daily Rhythm', 'Habits', 'Introduce Yourself'];
 
@@ -31,7 +32,8 @@ export default function OnboardingPage() {
     <Screen className="gap-6">
           {step === 1 && <Step1Basics profile={profile.data} header={header} />}
       {step === 2 && <Step2Search profile={profile.data} header={header} />}
-      {step > 2 && (
+            {step === 3 && <Step3Rhythm profile={profile.data} header={header} />}
+      {step > 3 && (
         <>
           <StepHeader {...header} />
           <p className="text-ink-muted">Step {step} is built next.</p>
